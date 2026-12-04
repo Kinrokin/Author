@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — 2026-12-04
+
+- Verify the saved canon review belongs to the exact proposed return before adopting new prose.
+- Reject unresolved or malformed review entries, including a single string entered as a list of facts.
+- Keep each offline demonstration’s packet with its own run.
+
 ## 0.2.0 — 2026-12-04
 
 - Serialize chapter updates against the current saved revision and the latest editorial decision.

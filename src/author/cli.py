@@ -23,8 +23,11 @@ def demo(root: Path):
         )
 
     first = assign(original)
-    packet_path = root / "DEMO_PACKET.md"
-    packet_path.write_text(room.render_packet(first, original), encoding="utf-8")
+    packet_path = workspace / "DEMO_PACKET.md"
+    packet = room.render_packet(first, original).encode("utf-8")
+    packet_path.write_bytes(packet)
+    # Retain the original latest-packet shortcut while keeping each run's own copy.
+    room.store._replace(root / "DEMO_PACKET.md", packet)
     late = room.ingest_return(first, response)
     yes = room.decide(late, action="adopt", human="Demo editor", reason="Read the proposed ending")
     second_editor = WritingRoom(workspace)

@@ -76,6 +76,12 @@ author-room demo --root .author-room
 
 The offline demo prints the human editor’s surviving sentence after a late rewrite is declined. It then approves a fresh rewrite against that sentence and prints the reopened ending. Each run has its own synthetic room. The command displays paths to its assignment packet and adopted chapter. The same command works from a wheel or source distribution installed outside this checkout.
 
+## What does approving a rewrite change?
+
+Suppose the draft says “The gate is shut.” A rewrite adds a key. An editor can prefer the new sentence before deciding whether the key already existed in the story. Recording that prose preference leaves the saved chapter alone.
+
+If the provider marked the story change unknown or omitted its declaration, compare the rewrite with the earlier chapters. If the key is already established, record an empty list of new facts and the reason. If it is genuinely new, record the fact explicitly. While the answer is still uncertain, leave the review open. Promoting the reviewed rewrite replaces the current chapter only if the latest prose decision and source revision still match. A reader can reopen the room and see which text survived.
+
 ## Minimal Python example
 
 ```python
@@ -160,7 +166,7 @@ provider transcript, API credential, or production Writing Room state**. The pub
 
 ## Status
 
-`v0.2.0` is a local reference implementation for a trusted writer on one computer. The review exercises saved chapters, human decisions, canon declarations and clean package installation. Editorial quality, hosted collaboration and a manuscript’s continuity still require separate evidence.
+`v0.2.1` is a local reference implementation for a trusted writer on one computer. The review exercises saved chapters, human decisions, canon declarations and clean package installation. Editorial quality, hosted collaboration and a manuscript’s continuity still require separate evidence.
 
 ## License
 
