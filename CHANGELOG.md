@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-12-04
+
+- Serialize chapter updates against the current saved revision and the latest editorial decision.
+- Preserve independent return associations and decisions. Record canon review and block empty prose.
+- Ship an offline two-editor walkthrough with the wheel and source archive.
+
 ## 0.1.0 — 2026-09-27
 
 Initial public portfolio/reference release.

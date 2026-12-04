@@ -51,8 +51,7 @@ The custody plane deliberately makes no model calls.
 ## Why source hashes matter
 
 A fluent rewrite can be completely valid against yesterday's chapter and destructive against today's chapter.
-Each assignment therefore records the source SHA-256. Promotion re-hashes the current parent and fails closed if
-the candidate was created against a different revision.
+Each assignment therefore records the source SHA-256. The original implementation re-hashed the parent supplied by the caller. Two editors exposed a flaw: a stale caller could present the old text while a newer chapter was already saved. Version 0.2 compares the persisted chapter revision and latest decision while holding the room's writer lock. One atomic replacement records the new head and its retry receipt. Reopening the same completed adoption returns the same text. A later edit stays in place.
 
 This converts a vague editorial risk — "is this response stale?" — into a deterministic invariant.
 
@@ -85,7 +84,7 @@ That is intentionally different from asking another model to "double check" the 
 
 ## Evidence
 
-The public release includes seven deterministic tests and GitHub Actions runs them on Python 3.10–3.13.
+Regression tests cover a superseded decision, two editors racing one chapter, equal-text chapters, a retained correction, missing declarations, empty prose, matching provider returns and reopening an older room. GitHub Actions is configured to run the suite on Python 3.10–3.13.
 CI also includes a privacy guard designed to fail if protected production names appear in the public repository.
 
 The included source text and model return are synthetic, so the complete workflow is inspectable without publishing
@@ -96,7 +95,6 @@ the private work that motivated the design.
 The production architecture is substantially larger than this public reference implementation. Useful public
 extensions would include:
 
-- explicit canon-ratification objects
 - neutral A/B/C comparison packet generation
 - resumable provider-session ledgers
 - richer malformed-return recovery

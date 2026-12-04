@@ -54,9 +54,9 @@ while cheap deterministic code handles custody.
 ## Core guarantees
 
 - **Source-bound work** — assignments include the exact SHA-256 of their parent source.
-- **Fail-closed promotion** — a candidate cannot be applied to a different parent revision.
+- **Chapter-specific promotion** — the saved chapter revision and latest saved human decision are compared under the same room writer lock.
 - **Human-only adoption** — receiving a model return never promotes it.
-- **Canon quarantine** — newly invented facts block promotion until separately ratified.
+- **Canon review** — missing, uncertain and proposed facts require a separate recorded review. The reader still judges whether a provider's declaration is truthful.
 - **Strict return boundaries** — only prose inside the expected enclosure becomes candidate text.
 - **Provider independence** — ChatGPT, Gemini, Copilot, local models, or human writers can all use the same packet protocol.
 - **Original can win** — generating an alternative does not create an obligation to use it.
@@ -74,8 +74,7 @@ pytest
 author-room demo --root .author-room
 ```
 
-That creates a source-bound packet at `.author-room/DEMO_PACKET.md`. Send the packet to any writing model, bring
-its complete return back, validate it, compare it with the parent, and record the human decision.
+The offline demo prints the human editor’s surviving sentence after a late rewrite is declined. It then approves a fresh rewrite against that sentence and prints the reopened ending. Each run has its own synthetic room. The command displays paths to its assignment packet and adopted chapter. The same command works from a wheel or source distribution installed outside this checkout.
 
 ## Minimal Python example
 
@@ -106,6 +105,19 @@ NEW_CANON: NONE
 
 The model has generated a **candidate**, not an edit to the book.
 
+For manual edits in two sessions, read the chapter revision with
+`revision, text = room.read_chapter("chapter-01.md")`. Supply that revision to
+`room.register_source("chapter-01.md", edited, expected_revision=revision)`.
+An outdated edit is declined with the existing chapter intact. Use the same stable chapter label
+when preparing future assignments. Labels can name different chapters containing identical text.
+
+`room.decide(candidate, action="adopt", human="…", reason="…")` records a prose decision.
+`room.promote(parent_text=parent, candidate=candidate, decision=decision)` applies it if still current.
+For a missing or uncertain declaration, review the actual prose and call
+`room.review_canon(candidate, facts=(), human="…", reason="…")` to record that no facts changed,
+or pass the facts found. For a declared proposal, the reviewer must approve the exact declared list.
+Return a corrected candidate if any proposal is unacceptable.
+
 ## What makes it different from a normal agent framework
 
 Author intentionally keeps the most consequential authority **out of the model loop**. A model can write,
@@ -119,7 +131,7 @@ multi-session knowledge work.
 
 The public reference implementation currently has:
 
-- **7 deterministic tests**
+- **Regression tests for independent editors, reopen/retry, return provenance, and canon review**
 - CI across **Python 3.10, 3.11, 3.12, and 3.13**
 - a privacy guard that fails if protected production names enter the public tree
 - a runnable synthetic novel and provider-return workflow
@@ -148,8 +160,7 @@ provider transcript, API credential, or production Writing Room state**. The pub
 
 ## Status
 
-`v0.1.0` is the portfolio/reference implementation. It proves the custody protocol and the core authority boundary;
-it is not a hosted SaaS product and does not claim to automate literary judgment.
+`v0.2.0` is a local reference implementation for a trusted writer on one computer. The review exercises saved chapters, human decisions, canon declarations and clean package installation. Editorial quality, hosted collaboration and a manuscript’s continuity still require separate evidence.
 
 ## License
 
