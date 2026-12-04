@@ -13,10 +13,13 @@ class Assignment:
     brief: str
     context: tuple[str, ...] = ()
     expected_enclosure: str = "CANDIDATE"
+    source_revision: int | None = None
 
     def as_dict(self):
         d = asdict(self)
         d["context"] = list(self.context)
+        if self.source_revision is None:
+            d.pop("source_revision")
         return d
 
 @dataclass(frozen=True)
@@ -40,3 +43,4 @@ class Decision:
     action: Literal["adopt", "retain_parent", "reject"]
     human: str
     reason: str
+    id: str | None = None

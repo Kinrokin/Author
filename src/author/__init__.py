@@ -3,4 +3,4 @@ from .models import Assignment, Candidate, Decision
 from .room import WritingRoom
 
 __all__ = ["Assignment", "Candidate", "Decision", "WritingRoom"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"
