@@ -177,18 +177,25 @@ NEW_CANON: <semicolon-separated proposals>
         assignment = self.store.read_json("assignments", candidate.assignment_id)
         return validate_return(raw, candidate.source_sha256, assignment["expected_enclosure"])["new_canon"]
 
+    @staticmethod
+    def _reviewed_facts(facts, declared):
+        if not isinstance(facts, (list, tuple)) or any(not isinstance(fact, str) for fact in facts):
+            raise ValueError("supply a list or tuple of reviewed facts")
+        facts = tuple(fact.strip() for fact in facts)
+        if any(not fact or fact.upper() in {"NONE", "UNKNOWN", "MISSING"} for fact in facts):
+            raise ValueError("record concrete facts or an empty reviewed list")
+        if declared == ("NONE",) or (declared not in {("MISSING",), ("UNKNOWN",)} and facts != declared):
+            raise ValueError("review must address the candidate's declared facts")
+        return facts
+
     def review_canon(self, candidate: Candidate, *, facts: tuple[str, ...], human: str, reason: str):
         """Ratify the declared facts, or state the result of reviewing uncertain prose."""
         if not human.strip() or not reason.strip():
             raise ValueError("record the canon reviewer and reason")
-        facts = tuple(facts)
-        if any(not fact.strip() or fact.upper() in {"NONE", "UNKNOWN", "MISSING"} for fact in facts):
-            raise ValueError("record concrete facts or an empty reviewed list")
         with self.store.locked():
             self._saved_candidate(candidate)
             declared = self._declared_facts(candidate)
-            if declared == ("NONE",) or (declared not in {("MISSING",), ("UNKNOWN",)} and declared != facts):
-                raise ValueError("review must address the candidate's declared facts")
+            facts = self._reviewed_facts(facts, declared)
             receipt = {"candidate_id": candidate.id, "return_sha256": candidate.return_sha256,
                        "declaration": list(declared), "approved_facts": list(facts),
                        "human": human, "reason": reason}
@@ -209,8 +216,6 @@ NEW_CANON: <semicolon-separated proposals>
             if saved != expected:
                 raise ValueError("adoption was superseded or never recorded")
             declared = self._declared_facts(candidate)
-            if declared != ("NONE",) and not self.store.find_json("canon-reviews", candidate.id):
-                raise ValueError("record a separate canon review before adoption")
             a = self.store.read_json("assignments", candidate.assignment_id)
             label = a["source_label"]
             heads = self._heads()
@@ -224,6 +229,15 @@ NEW_CANON: <semicolon-separated proposals>
             receipt = {"candidate_id": candidate.id, "decision_id": decision.id}
             if head and head.get("adoption") == receipt:
                 return candidate.prose
+            if declared != ("NONE",):
+                review = self.store.find_json("canon-reviews", candidate.id)
+                if (not isinstance(review, dict) or review.get("candidate_id") != candidate.id
+                        or review.get("return_sha256") != candidate.return_sha256
+                        or review.get("declaration") != list(declared)
+                        or not all(isinstance(review.get(k), str) and review[k].strip()
+                                   for k in ("human", "reason"))):
+                    raise ValueError("record a separate canon review for this return before adoption")
+                self._reviewed_facts(review.get("approved_facts"), declared)
             if not head or head["sha256"] != candidate.source_sha256 or head["revision"] != a.get("source_revision", 1):
                 raise ValueError("current chapter changed; compare the rewrite and prepare a new assignment")
             digest = self.store.put_object(candidate.prose, ".md")
