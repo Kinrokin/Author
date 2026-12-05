@@ -2,18 +2,13 @@
 
 [![CI](https://github.com/Kinrokin/Author/actions/workflows/ci.yml/badge.svg)](https://github.com/Kinrokin/Author/actions/workflows/ci.yml)
 
-### A human-governed, multi-model writing room for long-form creative work.
+## Which rewrite would you keep?
 
-**Author** treats AI-generated prose as a proposal, not as authority.
+A writer returns a scene about Ruth walking home from the locksmith. Both alternatives report `NEW_CANON: NONE`. Two details from an earlier chapter constrain the assignment. Compare what the writers actually wrote, choose an ending, and open what the editing room saved.
 
-The system prepares source-bound assignments for outside models, records exactly which source revision each
-candidate was generated against, validates structured returns, quarantines proposed canon changes, and requires
-an explicit human decision before any prose can become authoritative.
+[Try the fictional editor’s choice in your browser](https://kinrokin.github.io/Kinrokin/editor/) · [Download the standalone reading exercise](https://raw.githubusercontent.com/Kinrokin/Author/v0.2.2/docs/editorial-review.html) · [Get the installable release](https://github.com/Kinrokin/Author/releases/tag/v0.2.2)
 
-It is a small public reference implementation of a larger private writing-room architecture built for long-horizon
-creative projects where **provenance, continuity, independence, and human authorship** matter as much as generation quality.
-
-> **Models propose. Deterministic infrastructure verifies. The human author decides.**
+Author is a local writing room for chapter revisions. A return’s declaration comes from the writer or model who supplied it. The room preserves the assigned passage, earlier facts, proposed text and human decision. The editor judges continuity. Each browser result was recorded by applying a different choice to an independent room and reopening its chapter.
 
 ## Why this exists
 
@@ -71,10 +66,12 @@ python -m venv .venv
 pip install -e . pytest
 pytest
 
+author-room editorial
+author-room editorial --choose B
 author-room demo --root .author-room
 ```
 
-The offline demo prints the human editor’s surviving sentence after a late rewrite is declined. It then approves a fresh rewrite against that sentence and prints the reopened ending. Each run has its own synthetic room. The command displays paths to its assignment packet and adopted chapter. The same command works from a wheel or source distribution installed outside this checkout.
+The editorial command first shows the assigned text, earlier story facts and each returned alternative. Supplying `--choose original`, `--choose A` or `--choose B` runs a fresh fictional decision and prints the reopened chapter. The separate two-editor demo prints the human editor’s surviving sentence after a late rewrite is declined. It then approves a fresh rewrite against that sentence and prints the reopened ending. Each run has its own synthetic room. The command displays paths to its assignment packet and adopted chapter. The same command works from a wheel or source distribution installed outside this checkout.
 
 ## What does approving a rewrite change?
 
@@ -116,6 +113,8 @@ For manual edits in two sessions, read the chapter revision with
 `room.register_source("chapter-01.md", edited, expected_revision=revision)`.
 An outdated edit is declined with the existing chapter intact. Use the same stable chapter label
 when preparing future assignments. Labels can name different chapters containing identical text.
+
+After ingestion, `room.compare_candidate(candidate)` reads the original assigned passage, its context constraints, the returned prose and the declaration from the saved return. The `return_channel` field identifies the channel recorded on the assignment. It is operator-supplied metadata. The original source remains visible even after a later editor changes the working chapter.
 
 `room.decide(candidate, action="adopt", human="…", reason="…")` records a prose decision.
 `room.promote(parent_text=parent, candidate=candidate, decision=decision)` applies it if still current.
@@ -166,7 +165,7 @@ provider transcript, API credential, or production Writing Room state**. The pub
 
 ## Status
 
-`v0.2.1` is a local reference implementation for a trusted writer on one computer. The review exercises saved chapters, human decisions, canon declarations and clean package installation. Editorial quality, hosted collaboration and a manuscript’s continuity still require separate evidence.
+`v0.2.2` is a local reference implementation for a trusted writer on one computer. The review exercises saved chapters, human decisions, canon declarations and clean package installation. Editorial quality, hosted collaboration and a manuscript’s continuity still require separate evidence.
 
 ## License
 
