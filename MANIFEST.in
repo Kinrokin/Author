@@ -1,2 +1,4 @@
 include examples/synthetic_novel/chapter.md
 include examples/provider_return.txt
+include docs/editorial-review.html
+include tools/build_editorial_example.py

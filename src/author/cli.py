@@ -65,9 +65,15 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("demo", help="run the two-editor synthetic chapter walkthrough")
     d.add_argument("--root", default=".author-room")
+    edit = sub.add_parser("editorial", help="compare two synthetic returns and optionally apply a choice")
+    edit.add_argument("--root", default=".author-room")
+    edit.add_argument("--choose", choices=["original", "A", "B"], help="make a choice in a new isolated exercise")
     args = p.parse_args()
     if args.cmd == "demo":
         demo(Path(args.root))
+    elif args.cmd == "editorial":
+        from .editorial import walkthrough
+        walkthrough(Path(args.root), args.choose)
 
 
 if __name__ == "__main__":

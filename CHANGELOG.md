@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 — 2026-12-04
+
+- Compare each saved return with the exact assigned text, context and provider declaration before making a decision.
+- Try three independent fictional editorial choices and reopen the chosen chapter, in the installed release or the recorded browser exercise.
+
 ## 0.2.1 — 2026-12-04
 
 - Verify the saved canon review belongs to the exact proposed return before adopting new prose.

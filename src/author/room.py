@@ -49,16 +49,20 @@ class WritingRoom:
             "label": label, "sha256": heads[label]["sha256"], "chapters": heads,
         })
 
+    def _verified_text(self, digest, extension, mismatch):
+        obj = self.store.root / "objects" / (digest + extension)
+        text = obj.read_bytes().decode("utf-8")
+        # Early Windows writers used text mode. Preserve a true CRLF object if it matches.
+        if sha256_text(text) != digest:
+            text = text.replace("\r\n", "\n")
+        if sha256_text(text) != digest:
+            raise ValueError(mismatch)
+        return text
+
     def read_chapter(self, label: str) -> tuple[int, str]:
         head = self._heads()[label]
-        obj = self.store.root / "objects" / (head["sha256"] + ".md")
-        # Legacy Windows writers used text mode (CRLF); recover the original hash.
-        data = obj.read_bytes().decode("utf-8")
-        if sha256_text(data) != head["sha256"]:
-            data = data.replace("\r\n", "\n")
-        if sha256_text(data) != head["sha256"]:
-            raise ValueError("chapter object does not match its saved digest")
-        return head["revision"], data
+        return head["revision"], self._verified_text(
+            head["sha256"], ".md", "chapter object does not match its saved digest")
 
     def register_source(self, label: str, text: str, *, expected_revision: int | None = None) -> str:
         """Save an editor's text. Pass its open revision for conflict-aware edits."""
@@ -166,16 +170,33 @@ NEW_CANON: <semicolon-separated proposals>
             self.store.write_json("decisions", candidate.id, vars(d))
             return d
 
+    def _checked_return(self, candidate, assignment):
+        raw = self._verified_text(candidate.return_sha256, ".txt", "return object differs from saved digest")
+        return validate_return(raw, candidate.source_sha256, assignment["expected_enclosure"])
+
     def _declared_facts(self, candidate):
         # Read the provider's actual trailer, including for pre-upgrade candidates.
-        obj = self.store.root / "objects" / (candidate.return_sha256 + ".txt")
-        raw = obj.read_bytes().decode("utf-8")
-        if sha256_text(raw) != candidate.return_sha256:
-            raw = raw.replace("\r\n", "\n")
-        if sha256_text(raw) != candidate.return_sha256:
-            raise ValueError("return object differs from saved digest")
         assignment = self.store.read_json("assignments", candidate.assignment_id)
-        return validate_return(raw, candidate.source_sha256, assignment["expected_enclosure"])["new_canon"]
+        return self._checked_return(candidate, assignment)["new_canon"]
+
+    def compare_candidate(self, candidate: Candidate) -> dict:
+        """Read the assigned source, context and returned prose before an editorial decision."""
+        self._saved_candidate(candidate)
+        assignment = self.store.read_json("assignments", candidate.assignment_id)
+        if assignment["source_sha256"] != candidate.source_sha256 or assignment["channel"] != candidate.channel:
+            raise ValueError("candidate and saved assignment differ")
+        checked = self._checked_return(candidate, assignment)
+        if checked["prose"] != candidate.prose:
+            raise ValueError("candidate prose differs from its saved return")
+        return {
+            "assignment_id": candidate.assignment_id, "candidate_id": candidate.id,
+            "source_label": assignment["source_label"], "source_revision": assignment.get("source_revision"),
+            "source_text": self._verified_text(candidate.source_sha256, ".md",
+                                               "chapter object does not match its saved digest"),
+            "context": tuple(assignment.get("context", ())), "brief": assignment["brief"],
+            "return_channel": assignment["channel"], "returned_prose": checked["prose"],
+            "provider_declaration": checked["new_canon"], "return_sha256": candidate.return_sha256,
+        }
 
     @staticmethod
     def _reviewed_facts(facts, declared):

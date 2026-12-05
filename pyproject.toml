@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sovereign-author"
-version = "0.2.1"
+version = "0.2.2"
 description = "A human-governed, multi-model writing room with source-bound assignments and candidate provenance."
 readme = "README.md"
 requires-python = ">=3.10"
